@@ -1,0 +1,36 @@
+name: Build FitTrack Admin PC EXE
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+
+      - name: Build FitTrack_Admin_PC.exe
+        run: |
+          pyinstaller --noconfirm --onefile --windowed --name FitTrack_Admin_PC --add-data "ui;ui" FitTrack_Admin_PC.py
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitTrack_Admin_PC-Windows
+          path: dist/FitTrack_Admin_PC.exe
+          if-no-files-found: error
+          retention-days: 30
